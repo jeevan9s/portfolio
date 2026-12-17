@@ -58,9 +58,6 @@ interface HardwareProject {
   size: string;
   peripherals?: string;
   repository?: string;
-  docsdownload?: string;
-  kicaddownload?: string;
-  modelsdownload?: string;
   modelPath?: string;
   models?: Array<{
     path: string;
@@ -72,7 +69,6 @@ interface HardwareProject {
   images?: string | Array<{ path: string; label?: string; alt?: string }>;
   media?: Array<Pick<CarouselSlide, "label" | "modelPath" | "imagePath" | "imageAlt" | "content">>;
   specs?: Array<{ label: string; value: string | number }>;
-  links?: Array<{ label: string; href: string; download?: boolean }>;
 }
 
 function Disclosure({ children, isOpen, label, onClick }: { children: React.ReactNode; isOpen: boolean; label: string; onClick: () => void }) {
@@ -137,12 +133,6 @@ export default function HardwarePage({ project }: { project: HardwareProject }) 
     imagePath: image.path,
     imageAlt: image.alt ?? image.label ?? `${project.title} image ${index + 1}`,
   }));
-  const projectLinks = project.links ?? [
-    ...(project.repository ? [{ label: "Repository", href: project.repository }] : []),
-    ...(project.docsdownload ? [{ label: "Documentation", href: project.docsdownload, download: true }] : []),
-    ...(project.kicaddownload ? [{ label: "KiCad files", href: project.kicaddownload, download: true }] : []),
-    ...(project.modelsdownload ? [{ label: "3D models", href: project.modelsdownload, download: true }] : []),
-  ];
   const slides = [
     ...modelSlides,
     ...imageSlides,
@@ -188,14 +178,12 @@ export default function HardwarePage({ project }: { project: HardwareProject }) 
               </dl>
             </Disclosure>
 
-            {projectLinks.length > 0 && (
+            {project.repository && (
               <Disclosure label="Links" isOpen={openPanels.links} onClick={() => setOpenPanels((panels) => ({ ...panels, links: !panels.links }))}>
                 <ul className="space-y-2.5 3xl:space-y-3">
-                  {projectLinks.map((link) => (
-                    <li key={link.href}>
-                      <a href={link.href} download={link.download} target={link.download ? undefined : "_blank"} rel={link.download ? undefined : "noreferrer"} className="inter text-sm 3xl:text-base text-[#5F5F5F] underline decoration-black/20 underline-offset-4 transition-colors hover:text-[#1E1E1E]">{link.label}</a>
-                    </li>
-                  ))}
+                  <li>
+                    <a href={project.repository} target="_blank" rel="noreferrer" className="inter text-sm 3xl:text-base text-[#5F5F5F] underline decoration-black/20 underline-offset-4 transition-colors hover:text-[#1E1E1E]">Repository</a>
+                  </li>
                 </ul>
               </Disclosure>
             )}

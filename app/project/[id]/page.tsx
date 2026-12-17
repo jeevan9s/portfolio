@@ -18,8 +18,6 @@ const projects = {
     size: "62 × 90mm",
     peripherals: "LSM6DSM IMU, OV2640 camera, DRV8833 driver, servos, ToFs.",
     repository: "https://github.com/jeevan9s/penguin-bot",
-    kicaddownload: "/projs/downloads/kicad/penguin_kicad.zip",
-    modelsdownload: "/projs/models/penguin_models.zip",
     models: [
       {
         path: "/projs/models/penguin_controller-final-draco.glb",
@@ -87,7 +85,7 @@ const projects = {
     mcu: "STM32C031F4P",
     power: "VBATT 3.0-4.2V, 3V3, 5V",
     layers: 4,
-    size: "60 × 72mm",
+    size: "36 × 48mm",
     peripherals:
       "BQ25798 charger, TPS25751D USB-PD controller, MAX17048 fuel gauge, LSM6DS3 IMU, WS2812B RGB LED.",
     repository: "https://github.com/jeevan9s/usb-charge",
@@ -117,7 +115,6 @@ const projects = {
     peripherals:
       "TMC2209 driver, pumps, float switches, moisture/light sensors.",
     repository: "https://github.com/jeevan9s/penguin-bot",
-    kicaddownload: "/projs/downloads/kicad/homectrl_kicad.zip",
     models: [
       {
         path: "/projs/models/homectrl_controller-final-draco.glb",
@@ -168,12 +165,6 @@ const projects = {
     images: [
       { path: "/projs/imgs/sens_shield_pcb.png", label: "Perception Shield PCB" },
       { path: "/projs/imgs/hallfx_pcb.png", label: "Hall-FX PCB" },
-    ],
-    links: [
-      { label: "Repository", href: "https://github.com/jeevan9s/sensing-boards" },
-      { label: "Penguin repository", href: "https://github.com/jeevan9s/penguin-bot" },
-      { label: "Johann Samuel Nana · LinkedIn", href: "https://www.linkedin.com/in/johann-s-nana/" },
-      { label: "Johann Samuel Nana · GitHub", href: "https://github.com/sam93502" },
     ],
   },
   "proj-4": {
