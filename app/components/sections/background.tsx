@@ -120,7 +120,7 @@ export default function Background() {
           </motion.div>
 
           <p
-            className="inter text-2xl sm:text-3xl md:text-[3rem] 3xl:text-[3.75rem] 4xl:text-[4.25rem] leading-[1.35] md:leading-tight 3xl:leading-[1.3] 3xl:tracking-wide"
+            className="inter text-[clamp(1.25rem,5.5vw,1.5rem)] sm:text-3xl md:text-[3rem] 3xl:text-[3.75rem] 4xl:text-[4.25rem] leading-[1.4] md:leading-tight 3xl:leading-[1.3] 3xl:tracking-wide"
             onMouseLeave={() => canHover() && setIsSecondActive(false)}
           >
             <motion.span
@@ -132,7 +132,7 @@ export default function Background() {
                   : "var(--text-primary)",
               }}
               transition={{ duration: 0.3, ease: "easeInOut" }}
-              className="cursor-pointer active:opacity-80"
+              className="block cursor-pointer active:opacity-80 sm:inline"
             >
               embedded engineer inclined toward building practical systems
               across hardware and software that work.{" "}
@@ -147,7 +147,7 @@ export default function Background() {
                   : "var(--text-muted)",
               }}
               transition={{ duration: 0.3, ease: "easeInOut" }}
-              className="cursor-pointer active:opacity-80"
+              className="mt-4 block cursor-pointer active:opacity-80 sm:mt-0 sm:inline"
             >
               I leverage creativity, drive, and technical depth to turn ideas into something tangible.
             </motion.span>

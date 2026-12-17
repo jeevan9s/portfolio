@@ -5,7 +5,6 @@ import type { Group } from "three";
 import * as THREE from "three";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { useGLTF } from "@react-three/drei";
-import { EffectComposer, SMAA } from "@react-three/postprocessing";
 import { motion } from "framer-motion";
 import { ChevronRight } from "lucide-react";
 import Link from "next/link";
@@ -28,6 +27,7 @@ interface HardwareCardProps {
   modelPath?: string;
   secondModelPath?: string;
   frontFacing?: boolean;
+  modelRotation?: [number, number, number];
 }
 
 function useNearViewport(ref: React.RefObject<HTMLElement | null>, rootMargin: string) {
@@ -110,7 +110,7 @@ function RotatingPreview({ children }: { children: React.ReactNode }) {
   return <group ref={previewRef} rotation={[0.05, Math.PI, 0]}>{children}</group>;
 }
 
-function RealBoard({ modelPath, paired = false, offset = 0, backFacing = false, frontFacing = false }: { modelPath: string; paired?: boolean; offset?: number; backFacing?: boolean; frontFacing?: boolean }) {
+function RealBoard({ modelPath, paired = false, offset = 0, backFacing = false, frontFacing = false, modelRotation }: { modelPath: string; paired?: boolean; offset?: number; backFacing?: boolean; frontFacing?: boolean; modelRotation?: [number, number, number] }) {
   const { scene } = useGLTF(modelPath, true, true);
   const boardRef = useRef<Group>(null);
   const animationStart = useRef<number | null>(null);
@@ -138,7 +138,7 @@ function RealBoard({ modelPath, paired = false, offset = 0, backFacing = false, 
   return (
     <group position={[offset, paired ? 0.12 : 0, 0]}>
       <group ref={boardRef} scale={scale * 0.85} position={[0, -0.15, 0]}>
-        <group rotation={paired && !frontFacing ? [(backFacing ? 1 : -1) * Math.PI / 2, 0, 0] : [0, 0, 0]}>
+        <group rotation={modelRotation ?? (paired && !frontFacing ? [(backFacing ? 1 : -1) * Math.PI / 2, 0, 0] : [0, 0, 0])}>
           <primitive object={clonedScene} />
         </group>
       </group>
@@ -153,24 +153,16 @@ export default function HardwareCard({
   mcu,
   layers,
   size,
+  image,
   modelPath,
   secondModelPath,
   frontFacing,
+  modelRotation,
 }: HardwareCardProps) {
   const previewRef = useRef<HTMLDivElement>(null);
   const hasMounted = useHasEnteredViewport(previewRef, "400px");
   const isVisible = useNearViewport(previewRef, "0px");
   useWarmModel(previewRef, modelPath, secondModelPath);
-
-  const [isDesktop, setIsDesktop] = useState(false);
-
-  useEffect(() => {
-    const mediaQuery = window.matchMedia("(min-width: 768px)");
-    const update = () => setIsDesktop(mediaQuery.matches);
-    update();
-    mediaQuery.addEventListener("change", update);
-    return () => mediaQuery.removeEventListener("change", update);
-  }, []);
 
   return (
     <Link
@@ -187,12 +179,15 @@ export default function HardwareCard({
         transition={{ type: "spring", stiffness: 380, damping: 28, mass: 0.55 }}
         className={`relative w-full ${CARD_ASPECT} rounded-xl bg-[#1E1E1E] overflow-hidden will-change-transform ring-offset-2 ring-offset-[#EFEFEF] group-focus-visible:ring-2 group-focus-visible:ring-[#1E1E1E]`}
       >
-        {hasMounted ? (
+        {!modelPath && image ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={image} alt={title} loading="lazy" className="absolute inset-0 h-full w-full object-contain p-6 pointer-events-none" />
+        ) : hasMounted ? (
           <Canvas
             camera={{ position: [0, 0.2, 4.5], fov: 26 }}
-            dpr={isDesktop ? [1, 1.5] : [1, 2]}
+            dpr={[1, 1.5]}
             frameloop={isVisible ? "always" : "demand"}
-            gl={{ antialias: false, alpha: true, powerPreference: "high-performance" }}
+            gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
             className="absolute inset-0 h-full w-full pointer-events-none"
           >
             <hemisphereLight args={["#ffffff", "#454545", 0.7]} />
@@ -203,15 +198,12 @@ export default function HardwareCard({
               <Suspense fallback={<PlaceholderBoard />}>
                 {modelPath ? (
                   <>
-                    <RealBoard modelPath={modelPath} paired={!!secondModelPath} frontFacing={frontFacing} offset={secondModelPath ? -0.45 : 0} />
+                    <RealBoard modelPath={modelPath} paired={!!secondModelPath} frontFacing={frontFacing} modelRotation={modelRotation} offset={secondModelPath ? -0.45 : 0} />
                     {secondModelPath && <RealBoard modelPath={secondModelPath} paired backFacing frontFacing={frontFacing} offset={0.45} />}
                   </>
                 ) : <PlaceholderBoard />}
               </Suspense>
             </RotatingPreview>
-            <EffectComposer multisampling={0} enableNormalPass={false}>
-              <SMAA />
-            </EffectComposer>
           </Canvas>
         ) : (
           <div className="absolute inset-0 h-full w-full bg-[#1E1E1E]" />

@@ -10,7 +10,7 @@ const projects = {
     description:
       "Hybrid wheel-legged rover for intelligent robotics, computer vision, and embodied AI.",
     details:
-      "Penguin stands for Perception-Enabled Navigation and General Utility Intelligence. I built it because I wanted to create an intelligent robot from the ground up, exploring robotics, vision, autonomy, and embedded AI along the way.\n\nPenguin uses C++ firmware organized across hardware drivers, control, behaviour, and networking layers, with a scheduler coordinating sensor updates and control loops in real time. Locomotion is built around encoder-feedback N20 motors and PWM-driven hip servos, with PID controllers handling balance and velocity while a state machine manages behaviours and transitions between motion modes. An OV2640 camera, LSM6DSL IMU, and three VL53L0X ToF sensors provide visual, inertial, and range feedback, with robot state and telemetry consolidated for real-time monitoring through a Next.js dashboard over HTTP/WebSockets. The mechanical system was designed from the ground up, including a compact chassis and tri-bar leg assembly iterated through CAD for hybrid wheel-legged locomotion.\n\nA computer vision pipeline is being tuned around the OV2640 for visual perception and improved autonomous navigation.",
+      "Penguin stands for Perception-Enabled Navigation and General Utility Intelligence. I built it to explore robotics, vision, autonomy, and embedded AI from the ground up.\n\nI designed its 4-layer controller PCB in KiCad around an ESP32-S3. The 7.4V battery input includes overcurrent, transient, and reverse-polarity protection, filtering, and cell monitoring. A buck converter and LDO generate the 5V and 3.3V rails, with ideal-diode ORing for USB power. MOSFET switching controls motor power; a DRV8833 drives the encoder-equipped N20 wheel motors, while PWM signals control the hip servos. The board also interfaces with an OV2640 camera, IMU, and Penguin's I²C perception shield, with local decoupling and dedicated camera supply rails. I designed the compact chassis and tri-bar leg assembly in CAD for hybrid wheel-legged locomotion.\n\nThe C++ firmware separates hardware drivers, control, behaviour, and networking, with a scheduler coordinating sensor updates and control loops. PID controllers use encoder feedback for balance and velocity, while a state machine manages motion modes. Robot state and telemetry are shared with a Next.js dashboard over HTTP and WebSockets, and a camera-based vision pipeline is being tuned for autonomous navigation.",
     category: "Robotics",
     mcu: "ESP32-S3-WROOM-1U",
     power: "3V3, 5V, 7.4V",
@@ -37,6 +37,7 @@ const projects = {
     images: [
       { path: "/projs/imgs/penguin_pcb.png", label: "Controller PCB" },
       { path: "/projs/imgs/penguin_pcb_real.jpg", label: "Board" },
+      { path: "/projs/imgs/sens_shield_pcb.png", label: "Perception Shield PCB" },
     ],
     media: [{ label: "firmware architecture", content: <PenguinFlowchart /> }],
   },
@@ -75,6 +76,32 @@ const projects = {
       { path: "/projs/imgs/modules_pcb_real.jpg", label: "Module Boards" },
     ],
   },
+  "proj-7": {
+    type: "hardware" as const,
+    title: "USB Charge",
+    description:
+      "Compact USB-C power bank with bidirectional USB-PD charging.",
+    details:
+      "I'd never owned a power bank, so I designed one for quick charges where wall power isn't available, then turned it into a compact device I could gift to friends and family.\n\nThe board is built around a TI BQ25798 buck-boost charger and a TPS25751D USB-PD controller that negotiates power over the USB-C connector. The same path charges the 1S LiPo pack in sink mode and boosts it back out to VBUS in source mode, targeting about 20 W output and a theoretical phone charge of roughly 86% from a 5000 mAh pack.\n\nThe battery input has a one-time fuse, a TVS diode, a PMOS reverse-polarity stage, and bulk decoupling, with a MAX17048 fuel gauge on I²C. Two TPS6303x buck-boost converters derive the 3.3 V and 5 V rails from the charger's system output. An STM32C031 monitors the system over I²C, with an LSM6DS3 IMU and an addressable RGB LED for motion-based status indication.\n\nThe PCB is currently in fabrication, and firmware (STM32 HAL on PlatformIO) and an acrylic enclosure are in development.",
+    category: "Power Electronics",
+    mcu: "STM32C031F4P",
+    power: "VBATT 3.0-4.2V, 3V3, 5V",
+    layers: 4,
+    size: "60 × 72mm",
+    peripherals:
+      "BQ25798 charger, TPS25751D USB-PD controller, MAX17048 fuel gauge, LSM6DS3 IMU, WS2812B RGB LED.",
+    repository: "https://github.com/jeevan9s/usb-charge",
+    models: [
+      {
+        path: "/projs/models/usb-powerdrive_black.glb",
+        label: "USB Charge 3D Model",
+        cameraPosition: [0, 5, 0.01] as [number, number, number],
+        cameraTarget: [0, 0, 0] as [number, number, number],
+        cameraUp: [1, 0, 0] as [number, number, number],
+      },
+    ],
+    images: [{ path: "/projs/imgs/charge-pcb.png", label: "USB Charge PCB" }],
+  },
   "proj-3": {
     type: "hardware" as const,
     title: "Homectrl",
@@ -108,42 +135,43 @@ const projects = {
     type: "hardware" as const,
     title: "Sensing Modules",
     description:
-      "Sensor boards for Wi-Fi-enabled smart home automation and distance sensing.",
+      "Sensor boards for smart home automation and robotic perception.",
     details:
-      "I designed two sensor boards for smart home and robotics applications, working with Johann Samuel Nana on schematic capture for the Hall-FX module.\n\nHall-FX combines an ESP32-S3 and a TMAG5273 3-axis Hall-effect sensor for Wi-Fi-capable, door-based smart home automations. The board also includes USB-C, battery and power-management circuitry, status LEDs, pushbuttons, and ESD protection.\n\nThe ToF module breaks out the VL53L0CX time-of-flight sensor for Penguin's distance sensing. It provides I²C input and output connections for chaining modules, along with an XSHUT control signal.",
+      "I designed two sensor boards for smart home and robotics applications, working with Johann Samuel Nana on schematic capture for the Hall-FX module.\n\nPenguin's perception shield brings together VL53L0CXV time-of-flight, VEML6030 ambient light, and AHT20 temperature and humidity sensors on I²C. A 7-pin Molex Nano-Fit connector links it to the controller, and a 4-pin header connects an I²C display. The connectors have local TVS-array ESD protection and bulk decoupling, with local decoupling capacitors at the sensors.\n\nHall-FX combines an ESP32-S3 and a TMAG5273 3-axis Hall-effect sensor for Wi-Fi-capable, door-based smart home automations. The board also includes USB-C, battery and power-management circuitry, status LEDs, pushbuttons, and ESD protection.",
     category: "Hardware",
     mcu: "ESP32-S3",
     layers: 2,
     size: "varies",
     specs: [
+      { label: "Shield sensors", value: "VL53L0CXV, VEML6030, AHT20" },
       { label: "Hall-FX MCU", value: "ESP32-S3" },
       { label: "Hall sensor", value: "TMAG5273" },
-      { label: "ToF sensor", value: "VL53L0CX" },
       { label: "Layers", value: 2 },
     ],
     repository: "https://github.com/jeevan9s/sensing-boards",
     models: [
       {
-        path: "/projs/models/hallfx-module-draco.glb?v=3123fd76",
-        label: "Hall-FX Module",
+        path: "/projs/models/sensor-shield_black.glb",
+        label: "Perception Shield",
         cameraPosition: [0, 5, 0.01] as [number, number, number],
         cameraTarget: [0, 0, 0] as [number, number, number],
         cameraUp: [0, 0, -1] as [number, number, number],
       },
       {
-        path: "/projs/models/tof-module-draco.glb?v=1e0b4323",
-        label: "ToF Breakout Board",
+        path: "/projs/models/HALL_module_black.glb",
+        label: "Hall-FX Module",
         cameraPosition: [0, 5, 0.01] as [number, number, number],
         cameraTarget: [0, 0, 0] as [number, number, number],
         cameraUp: [0, 0, -1] as [number, number, number],
       },
     ],
     images: [
+      { path: "/projs/imgs/sens_shield_pcb.png", label: "Perception Shield PCB" },
       { path: "/projs/imgs/hallfx_pcb.png", label: "Hall-FX PCB" },
-      { path: "/projs/imgs/tof_pcb.png", label: "ToF PCB" },
     ],
     links: [
       { label: "Repository", href: "https://github.com/jeevan9s/sensing-boards" },
+      { label: "Penguin repository", href: "https://github.com/jeevan9s/penguin-bot" },
       { label: "Johann Samuel Nana · LinkedIn", href: "https://www.linkedin.com/in/johann-s-nana/" },
       { label: "Johann Samuel Nana · GitHub", href: "https://github.com/sam93502" },
     ],
